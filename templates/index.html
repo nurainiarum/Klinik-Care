@@ -1,0 +1,118 @@
+{% extends "base.html" %}
+{% block title %}Dashboard - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Dashboard KlinikCare</h2>
+    <p>Ringkasan operasional klinik, antrean pasien, dan statistik poliklinik</p>
+  </div>
+  <a href="{{ url_for('kunjungan_list') }}" class="btn btn-primary">+ Daftarkan Kunjungan</a>
+</div>
+
+<div class="grid-stats">
+  <div class="stat-card">
+    <div class="label">Total Pasien Terdaftar</div>
+    <div class="value">{{ stats.total_pasien }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Dokter Aktif</div>
+    <div class="value">{{ stats.total_dokter }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Antrean Aktif</div>
+    <div class="value">{{ stats.antrean_aktif }}</div>
+  </div>
+  <div class="stat-card">
+    <div class="label">Pendapatan (Selesai)</div>
+    <div class="value">{{ stats.pendapatan | rupiah }}</div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">
+      <span>Kunjungan Terbaru</span>
+      <a href="{{ url_for('kunjungan_list') }}" class="btn btn-outline btn-sm">Lihat Semua</a>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Antrean</th>
+          <th>Pasien</th>
+          <th>Poli / Dokter</th>
+          <th>Status</th>
+          <th>Total</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for v in recent_visits %}
+        <tr>
+          <td><a href="{{ url_for('kunjungan_detail', id_kunjungan=v.id_kunjungan) }}"><strong>{{ v.no_antrean }}</strong></a></td>
+          <td>{{ v.nama_pasien }}<br><small style="color:#64748b">{{ v.no_rm }}</small></td>
+          <td>{{ v.nama_poli }}<br><small style="color:#64748b">{{ v.nama_dokter }}</small></td>
+          <td>
+            {% if v.status == 'Selesai' %}
+              <span class="badge badge-success">Selesai</span>
+            {% elif v.status == 'Diperiksa' %}
+              <span class="badge badge-info">Diperiksa</span>
+            {% else %}
+              <span class="badge badge-warning">Menunggu</span>
+            {% endif %}
+          </td>
+          <td>{{ v.total_biaya | rupiah }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="5">Belum ada data kunjungan.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div>
+    <div class="card">
+      <div class="card-title">Ringkasan per Poliklinik</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Poliklinik</th>
+            <th>Kunjungan</th>
+            <th>Pendapatan</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for p in poli_summary %}
+          <tr>
+            <td>{{ p.nama_poli }}</td>
+            <td>{{ p.jumlah_kunjungan }}</td>
+            <td>{{ p.total_pendapatan | rupiah }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+
+    <div class="card">
+      <div class="card-title">Peringatan Stok Obat (&le; 30)</div>
+      <table>
+        <thead>
+          <tr>
+            <th>Nama Obat</th>
+            <th>Stok</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for o in low_stock %}
+          <tr>
+            <td>{{ o.nama_obat }}</td>
+            <td><span class="badge badge-danger">{{ o.stok }} {{ o.satuan }}</span></td>
+          </tr>
+          {% else %}
+          <tr><td colspan="2">Semua stok obat dalam kondisi aman.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+{% endblock %}

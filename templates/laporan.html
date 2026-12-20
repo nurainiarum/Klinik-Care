@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Laporan Analitik SQL - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Laporan Analitik Basis Data (SQL JOIN &amp; Agregasi)</h2>
+    <p>Visualisasi hasil query relasional multi-tabel untuk kebutuhan pelaporan manajemen</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">1. Rekap Kunjungan &amp; Pendapatan per Poliklinik (LEFT JOIN + GROUP BY + SUM)</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Kode Poli</th>
+        <th>Nama Poliklinik</th>
+        <th>Total Kunjungan</th>
+        <th>Selesai</th>
+        <th>Total Pendapatan</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pendapatan_poli %}
+      <tr>
+        <td><strong>{{ p.kode_poli }}</strong></td>
+        <td>{{ p.nama_poli }}</td>
+        <td>{{ p.total_kunjungan }}</td>
+        <td>{{ p.kunjungan_selesai }}</td>
+        <td><strong>{{ p.total_pendapatan | rupiah }}</strong></td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">2. Statistik Penggunaan Obat Farmasi</div>
+    <table>
+      <thead>
+        <tr>
+          <th>Nama Obat</th>
+          <th>Kategori</th>
+          <th>Stok</th>
+          <th>Diresepkan</th>
+          <th>Total Nilai</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for o in obat_terlaris %}
+        <tr>
+          <td>{{ o.nama_obat }}</td>
+          <td>{{ o.kategori }}</td>
+          <td>{{ o.stok }}</td>
+          <td>{{ o.total_diresepkan }}</td>
+          <td>{{ o.total_penjualan | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">3. Riwayat Transaksi per Pasien</div>
+    <table>
+      <thead>
+        <tr>
+          <th>No. RM</th>
+          <th>Nama Pasien</th>
+          <th>Kunjungan</th>
+          <th>Total Transaksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in top_pasien %}
+        <tr>
+          <td>{{ p.no_rm }}</td>
+          <td>{{ p.nama_pasien }}</td>
+          <td>{{ p.jumlah_berobat }}x</td>
+          <td>{{ p.total_transaksi | rupiah }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

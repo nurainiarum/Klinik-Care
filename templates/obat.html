@@ -1,0 +1,94 @@
+{% extends "base.html" %}
+{% block title %}Farmasi &amp; Obat - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Manajemen Farmasi &amp; Stok Obat</h2>
+    <p>Stok obat berkurang otomatis saat obat diresepkan pada kunjungan pasien</p>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Tambah Obat Baru</div>
+  <form method="post" action="{{ url_for('obat_add') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Kode Obat</label>
+        <input type="text" name="kode_obat" required placeholder="OBT-007" />
+      </div>
+      <div class="form-group">
+        <label>Nama Obat</label>
+        <input type="text" name="nama_obat" required placeholder="Omeprazole 20mg" />
+      </div>
+      <div class="form-group">
+        <label>Kategori</label>
+        <input type="text" name="kategori" required placeholder="Lambung / Antasida" />
+      </div>
+      <div class="form-group">
+        <label>Satuan</label>
+        <input type="text" name="satuan" required placeholder="Strip / Botol" />
+      </div>
+      <div class="form-group">
+        <label>Harga Satuan (Rp)</label>
+        <input type="number" name="harga_satuan" required min="500" />
+      </div>
+      <div class="form-group">
+        <label>Stok Awal</label>
+        <input type="number" name="stok" required min="0" />
+      </div>
+    </div>
+    <div style="margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">Simpan Obat</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Inventaris Obat</div>
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Nama Obat</th>
+        <th>Kategori</th>
+        <th>Satuan</th>
+        <th>Harga Satuan</th>
+        <th>Stok</th>
+        <th>Perbarui Stok/Harga</th>
+        <th>Hapus</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for o in obat_list %}
+      <tr>
+        <td><strong>{{ o.kode_obat }}</strong></td>
+        <td>{{ o.nama_obat }}</td>
+        <td>{{ o.kategori }}</td>
+        <td>{{ o.satuan }}</td>
+        <td>{{ o.harga_satuan | rupiah }}</td>
+        <td>
+          {% if o.stok <= 30 %}
+            <span class="badge badge-danger">{{ o.stok }}</span>
+          {% else %}
+            <span class="badge badge-success">{{ o.stok }}</span>
+          {% endif %}
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('obat_update_stock', id_obat=o.id_obat) }}" style="display:flex; gap:6px;">
+            <input type="number" name="stok" value="{{ o.stok }}" min="0" style="width:70px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px;" />
+            <input type="number" name="harga_satuan" value="{{ o.harga_satuan }}" min="0" style="width:90px; padding:4px 6px; border:1px solid #cbd5e1; border-radius:6px;" />
+            <button type="submit" class="btn btn-outline btn-sm">Update</button>
+          </form>
+        </td>
+        <td>
+          <form method="post" action="{{ url_for('obat_delete', id_obat=o.id_obat) }}" onsubmit="return confirm('Hapus obat ini?');">
+            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}KlinikCare - Sistem Manajemen Klinik{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}" />
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-icon">K+</div>
+      <div class="brand-text">
+        <h1>KlinikCare</h1>
+        <span>SIM Klinik & Rekam Medis</span>
+      </div>
+    </div>
+
+    <nav class="nav">
+      <a href="{{ url_for('index') }}" class="{% if request.endpoint == 'index' %}active{% endif %}">Dashboard</a>
+      <a href="{{ url_for('kunjungan_list') }}" class="{% if 'kunjungan' in request.endpoint %}active{% endif %}">Kunjungan &amp; Antrean</a>
+      <a href="{{ url_for('pasien_list') }}" class="{% if 'pasien' in request.endpoint %}active{% endif %}">Data Pasien</a>
+      <a href="{{ url_for('dokter_list') }}" class="{% if 'dokter' in request.endpoint or 'poli' in request.endpoint %}active{% endif %}">Dokter &amp; Poli</a>
+      <a href="{{ url_for('obat_list') }}" class="{% if 'obat' in request.endpoint %}active{% endif %}">Farmasi &amp; Obat</a>
+      <a href="{{ url_for('laporan') }}" class="{% if request.endpoint == 'laporan' %}active{% endif %}">Laporan Analitik SQL</a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div>TUBES Basis Data</div>
+      <div>SQLite3 + Flask</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

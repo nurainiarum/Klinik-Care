@@ -1,0 +1,113 @@
+{% extends "base.html" %}
+{% block title %}Dokter &amp; Poli - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Manajemen Dokter &amp; Poliklinik</h2>
+    <p>Relasi 1-to-Many antara tabel Poliklinik dan tabel Dokter</p>
+  </div>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Tambah Dokter Baru</div>
+    <form method="post" action="{{ url_for('dokter_add') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>NIP Dokter</label>
+          <input type="text" name="nip" required placeholder="DOK-199501" />
+        </div>
+        <div class="form-group">
+          <label>Nama Dokter</label>
+          <input type="text" name="nama_dokter" required placeholder="dr. Nama Dokter" />
+        </div>
+        <div class="form-group">
+          <label>Spesialisasi</label>
+          <input type="text" name="spesialisasi" required placeholder="Dokter Umum / Sp.PD" />
+        </div>
+        <div class="form-group">
+          <label>No. HP</label>
+          <input type="text" name="no_hp" required placeholder="0812..." />
+        </div>
+        <div class="form-group">
+          <label>Poliklinik</label>
+          <select name="id_poli" required>
+            {% for po in poli_list %}
+              <option value="{{ po.id_poli }}">{{ po.nama_poli }} ({{ po.biaya_konsultasi | rupiah }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Jadwal Praktik</label>
+          <input type="text" name="jadwal_praktik" required placeholder="Senin - Jumat, 08:00 - 14:00" />
+        </div>
+      </div>
+      <div style="margin-top: 14px;">
+        <button type="submit" class="btn btn-primary">Tambah Dokter</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Tambah Poliklinik</div>
+    <form method="post" action="{{ url_for('poli_add') }}">
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Kode Poli</label>
+          <input type="text" name="kode_poli" required placeholder="POL-KLT" />
+        </div>
+        <div class="form-group">
+          <label>Nama Poli</label>
+          <input type="text" name="nama_poli" required placeholder="Poli Kulit" />
+        </div>
+        <div class="form-group">
+          <label>Lokasi Ruangan</label>
+          <input type="text" name="lokasi_ruangan" required placeholder="Lantai 2 - R.203" />
+        </div>
+        <div class="form-group">
+          <label>Biaya Konsultasi (Rp)</label>
+          <input type="number" name="biaya_konsultasi" required value="75000" />
+        </div>
+      </div>
+      <div style="margin-top: 14px;">
+        <button type="submit" class="btn btn-success">Tambah Poli</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Daftar Dokter</div>
+  <table>
+    <thead>
+      <tr>
+        <th>NIP</th>
+        <th>Nama Dokter</th>
+        <th>Spesialisasi</th>
+        <th>Poliklinik</th>
+        <th>Ruangan</th>
+        <th>Jadwal Praktik</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for d in dokter_list %}
+      <tr>
+        <td><strong>{{ d.nip }}</strong></td>
+        <td>{{ d.nama_dokter }}</td>
+        <td>{{ d.spesialisasi }}</td>
+        <td><span class="badge badge-info">{{ d.nama_poli }}</span></td>
+        <td>{{ d.lokasi_ruangan }}</td>
+        <td>{{ d.jadwal_praktik }}</td>
+        <td>
+          <form method="post" action="{{ url_for('dokter_delete', id_dokter=d.id_dokter) }}" onsubmit="return confirm('Hapus dokter ini?');">
+            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

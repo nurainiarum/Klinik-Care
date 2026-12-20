@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Data Pasien - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Manajemen Data Pasien</h2>
+    <p>Kelola data induk pasien dan nomor rekam medis (RM)</p>
+  </div>
+  <form class="search-bar" method="get" action="{{ url_for('pasien_list') }}">
+    <input type="text" name="q" value="{{ q }}" placeholder="Cari nama, NIK, atau No. RM..." />
+    <button type="submit" class="btn btn-primary">Cari</button>
+    {% if q %}
+      <a href="{{ url_for('pasien_list') }}" class="btn btn-outline">Reset</a>
+    {% endif %}
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Tambah Pasien Baru</div>
+  <form method="post" action="{{ url_for('pasien_add') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>NIK (16 Digit)</label>
+        <input type="text" name="nik" required maxlength="16" placeholder="727101..." />
+      </div>
+      <div class="form-group">
+        <label>Nama Lengkap</label>
+        <input type="text" name="nama_pasien" required placeholder="Nama pasien" />
+      </div>
+      <div class="form-group">
+        <label>Jenis Kelamin</label>
+        <select name="jenis_kelamin" required>
+          <option value="L">Laki-laki (L)</option>
+          <option value="P">Perempuan (P)</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Lahir</label>
+        <input type="date" name="tanggal_lahir" required />
+      </div>
+      <div class="form-group">
+        <label>Golongan Darah</label>
+        <select name="golongan_darah">
+          <option value="-">-</option>
+          <option value="A">A</option>
+          <option value="B">B</option>
+          <option value="AB">AB</option>
+          <option value="O">O</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>No. HP</label>
+        <input type="text" name="no_hp" required placeholder="0852..." />
+      </div>
+      <div class="form-group" style="grid-column: span 2;">
+        <label>Alamat</label>
+        <input type="text" name="alamat" required placeholder="Alamat lengkap pasien" />
+      </div>
+    </div>
+    <div style="margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">Simpan Data Pasien</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Daftar Pasien ({{ pasien_list|length }})</div>
+  <table>
+    <thead>
+      <tr>
+        <th>No. RM</th>
+        <th>NIK</th>
+        <th>Nama Pasien</th>
+        <th>L/P</th>
+        <th>Tgl Lahir</th>
+        <th>Gol. Darah</th>
+        <th>No. HP</th>
+        <th>Alamat</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for p in pasien_list %}
+      <tr>
+        <td><strong>{{ p.no_rm }}</strong></td>
+        <td>{{ p.nik }}</td>
+        <td>{{ p.nama_pasien }}</td>
+        <td>{{ p.jenis_kelamin }}</td>
+        <td>{{ p.tanggal_lahir }}</td>
+        <td>{{ p.golongan_darah }}</td>
+        <td>{{ p.no_hp }}</td>
+        <td>{{ p.alamat }}</td>
+        <td>
+          <form method="post" action="{{ url_for('pasien_delete', id_pasien=p.id_pasien) }}" onsubmit="return confirm('Hapus pasien ini?');">
+            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="9">Tidak ada data pasien ditemukan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Rekam Medis {{ visit.no_antrean }} - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Detail Kunjungan &amp; Rekam Medis: {{ visit.no_antrean }}</h2>
+    <p>{{ visit.nama_poli }} ({{ visit.lokasi_ruangan }}) &bull; {{ visit.nama_dokter }} &bull; {{ visit.tanggal_kunjungan }}</p>
+  </div>
+  <a href="{{ url_for('kunjungan_list') }}" class="btn btn-outline">&larr; Kembali</a>
+</div>
+
+<div class="grid-2">
+  <div class="card">
+    <div class="card-title">Pemeriksaan &amp; Diagnosa Dokter</div>
+    <p style="margin-bottom:14px; font-size:14px;">
+      <strong>Pasien:</strong> {{ visit.nama_pasien }} ({{ visit.no_rm }}) &bull;
+      <strong>JK:</strong> {{ visit.jenis_kelamin }} &bull;
+      <strong>Gol. Darah:</strong> {{ visit.golongan_darah }}<br>
+      <strong>Keluhan Awal:</strong> {{ visit.keluhan }}
+    </p>
+    <form method="post" action="{{ url_for('kunjungan_update', id_kunjungan=visit.id_kunjungan) }}">
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Diagnosa Medis</label>
+        <textarea name="diagnosa" rows="2" required>{{ visit.diagnosa }}</textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:12px;">
+        <label>Tindakan Medis</label>
+        <textarea name="tindakan" rows="2" required>{{ visit.tindakan }}</textarea>
+      </div>
+      <div class="form-group" style="margin-bottom:14px;">
+        <label>Status Kunjungan</label>
+        <select name="status">
+          <option value="Menunggu" {% if visit.status == 'Menunggu' %}selected{% endif %}>Menunggu</option>
+          <option value="Diperiksa" {% if visit.status == 'Diperiksa' %}selected{% endif %}>Diperiksa</option>
+          <option value="Selesai" {% if visit.status == 'Selesai' %}selected{% endif %}>Selesai</option>
+        </select>
+      </div>
+      <button type="submit" class="btn btn-primary">Simpan Rekam Medis</button>
+    </form>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Ringkasan Biaya</div>
+    <table>
+      <tr>
+        <td>Biaya Konsultasi ({{ visit.nama_poli }})</td>
+        <td style="text-align:right;"><strong>{{ visit.biaya_konsultasi | rupiah }}</strong></td>
+      </tr>
+      <tr>
+        <td>Total Biaya Obat Resep</td>
+        <td style="text-align:right;"><strong>{{ (visit.total_biaya - visit.biaya_konsultasi) | rupiah }}</strong></td>
+      </tr>
+      <tr>
+        <td style="font-size:16px;"><strong>Total Tagihan</strong></td>
+        <td style="text-align:right; font-size:18px; color:#0284c7;"><strong>{{ visit.total_biaya | rupiah }}</strong></td>
+      </tr>
+    </table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Resep Obat (Relasi N:M Kunjungan &harr; Obat)</div>
+  <form method="post" action="{{ url_for('resep_add', id_kunjungan=visit.id_kunjungan) }}" style="margin-bottom: 18px;">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Pilih Obat</label>
+        <select name="id_obat" required>
+          {% for o in obat_tersedia %}
+            <option value="{{ o.id_obat }}">{{ o.nama_obat }} (Stok: {{ o.stok }} {{ o.satuan }} - {{ o.harga_satuan | rupiah }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Jumlah</label>
+        <input type="number" name="jumlah" value="1" min="1" required />
+      </div>
+      <div class="form-group">
+        <label>Aturan Pakai</label>
+        <input type="text" name="aturan_pakai" required placeholder="3x1 tablet sesudah makan" />
+      </div>
+      <div class="form-group" style="justify-content: flex-end;">
+        <button type="submit" class="btn btn-success">+ Tambah ke Resep</button>
+      </div>
+    </div>
+  </form>
+
+  <table>
+    <thead>
+      <tr>
+        <th>Kode</th>
+        <th>Nama Obat</th>
+        <th>Harga Satuan</th>
+        <th>Jumlah</th>
+        <th>Aturan Pakai</th>
+        <th>Subtotal</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for r in resep_list %}
+      <tr>
+        <td>{{ r.kode_obat }}</td>
+        <td>{{ r.nama_obat }}</td>
+        <td>{{ r.harga_satuan | rupiah }}</td>
+        <td>{{ r.jumlah }} {{ r.satuan }}</td>
+        <td>{{ r.aturan_pakai }}</td>
+        <td><strong>{{ r.subtotal | rupiah }}</strong></td>
+        <td>
+          <form method="post" action="{{ url_for('resep_delete', id_kunjungan=visit.id_kunjungan, id_detail=r.id_detail) }}">
+            <button type="submit" class="btn btn-danger btn-sm">Hapus</button>
+          </form>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="7">Belum ada obat yang diresepkan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

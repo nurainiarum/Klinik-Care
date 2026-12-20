@@ -1,0 +1,96 @@
+{% extends "base.html" %}
+{% block title %}Kunjungan &amp; Antrean - KlinikCare{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h2>Kunjungan Pasien &amp; Antrean</h2>
+    <p>Pendaftaran pemeriksaan, diagnosa dokter, dan pengelolaan resep obat</p>
+  </div>
+  <div style="display:flex; gap:8px;">
+    <a href="{{ url_for('kunjungan_list') }}" class="btn {% if not status_filter %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Semua</a>
+    <a href="{{ url_for('kunjungan_list', status='Menunggu') }}" class="btn {% if status_filter == 'Menunggu' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Menunggu</a>
+    <a href="{{ url_for('kunjungan_list', status='Diperiksa') }}" class="btn {% if status_filter == 'Diperiksa' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Diperiksa</a>
+    <a href="{{ url_for('kunjungan_list', status='Selesai') }}" class="btn {% if status_filter == 'Selesai' %}btn-primary{% else %}btn-outline{% endif %} btn-sm">Selesai</a>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-title">Pendaftaran Kunjungan Baru</div>
+  <form method="post" action="{{ url_for('kunjungan_add') }}">
+    <div class="form-grid">
+      <div class="form-group">
+        <label>Pasien</label>
+        <select name="id_pasien" required>
+          {% for p in pasien_list %}
+            <option value="{{ p.id_pasien }}">{{ p.no_rm }} - {{ p.nama_pasien }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Dokter &amp; Poliklinik</label>
+        <select name="id_dokter" required>
+          {% for d in dokter_list %}
+            <option value="{{ d.id_dokter }}">{{ d.nama_poli }} - {{ d.nama_dokter }} ({{ d.biaya_konsultasi | rupiah }})</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Tanggal Kunjungan</label>
+        <input type="date" name="tanggal_kunjungan" value="{{ today }}" required />
+      </div>
+      <div class="form-group">
+        <label>Keluhan Utama</label>
+        <input type="text" name="keluhan" required placeholder="Keluhan pasien saat datang..." />
+      </div>
+    </div>
+    <div style="margin-top: 14px;">
+      <button type="submit" class="btn btn-primary">Daftarkan Antrean</button>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-title">Daftar Kunjungan</div>
+  <table>
+    <thead>
+      <tr>
+        <th>No. Antrean</th>
+        <th>Tanggal</th>
+        <th>Pasien</th>
+        <th>Dokter &amp; Poli</th>
+        <th>Keluhan</th>
+        <th>Status</th>
+        <th>Total Biaya</th>
+        <th>Aksi</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for v in visits %}
+      <tr>
+        <td><strong>{{ v.no_antrean }}</strong></td>
+        <td>{{ v.tanggal_kunjungan }}</td>
+        <td>{{ v.nama_pasien }}<br><small style="color:#64748b">{{ v.no_rm }}</small></td>
+        <td>{{ v.nama_dokter }}<br><small style="color:#64748b">{{ v.nama_poli }}</small></td>
+        <td>{{ v.keluhan }}</td>
+        <td>
+          {% if v.status == 'Selesai' %}
+            <span class="badge badge-success">Selesai</span>
+          {% elif v.status == 'Diperiksa' %}
+            <span class="badge badge-info">Diperiksa</span>
+          {% else %}
+            <span class="badge badge-warning">Menunggu</span>
+          {% endif %}
+        </td>
+        <td>{{ v.total_biaya | rupiah }}</td>
+        <td>
+          <a href="{{ url_for('kunjungan_detail', id_kunjungan=v.id_kunjungan) }}" class="btn btn-primary btn-sm">Rekam Medis &amp; Resep</a>
+        </td>
+      </tr>
+      {% else %}
+      <tr><td colspan="8">Belum ada data kunjungan.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}

@@ -1,17 +1,33 @@
 import os
+import shutil
 import sqlite3
 from datetime import date
 from flask import Flask, render_template, request, redirect, url_for, flash, jsonify
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-DB_PATH = os.path.join(BASE_DIR, "klinik.db")
+SEED_DB_PATH = os.path.join(BASE_DIR, "klinik.db")
+if os.environ.get("VERCEL"):
+    DB_PATH = "/tmp/klinik.db"
+else:
+    DB_PATH = SEED_DB_PATH
 SQL_PATH = os.path.join(BASE_DIR, "database.sql")
 
 app = Flask(__name__)
 app.secret_key = "klinikcare-tubes-basis-data-secret"
 
 
+def ensure_db():
+    if os.environ.get("VERCEL") and not os.path.exists(DB_PATH):
+        if os.path.exists(SEED_DB_PATH):
+            shutil.copyfile(SEED_DB_PATH, DB_PATH)
+        else:
+            init_db()
+    elif not os.path.exists(DB_PATH):
+        init_db()
+
+
 def get_db():
+    ensure_db()
     conn = sqlite3.connect(DB_PATH)
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
